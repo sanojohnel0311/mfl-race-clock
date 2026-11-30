@@ -1,1 +1,106 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MFL Race Clocking System</title>
+<style>
+body{font-family:Arial,sans-serif;background:#111;color:#fff;margin:0;padding:15px;text-align:center}
+h1{color:#ffcc00;margin:5px 0} .sub{color:#bbb;font-size:13px}
+.card{background:#222;padding:15px;border-radius:12px;margin:12px 0;text-align:left}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:8px;border:none;font-size:16px;box-sizing:border-box}
+input,select{background:#fff;color:#000}
+button{background:#ffcc00;font-weight:bold;cursor:pointer}
+button.green{background:#00c853;color:#fff} button.red{background:#e53935;color:#fff}
+table{width:100%;border-collapse:collapse;background:#fff;color:#000;border-radius:8px;overflow:hidden}
+th,td{padding:8px;border-bottom:1px solid #ddd;font-size:13px;text-align:center} th{background:#ffcc00}
+#clock{font-size:40px;font-weight:bold;color:#ffcc00}
+</style>
+</head>
+<body>
+<h1>🏁 MFL RACE CLOCK</h1>
+<p class="sub">Masbate Fancier's League - Clocking System</p>
+<div id="clock">00:00:00</div>
+<p id="status">Status: READY</p>
 
+<div class="card">
+<h3>1. Register Kalapati</h3>
+<input id="fancier" placeholder="Pangalan ng Fancier ex: Jonel">
+<input id="band" placeholder="Band Number ex: MFL-2025-101">
+<input id="ring" placeholder="Ring / Pigeon Name ex: Blue Bar">
+<input id="dist" type="number" placeholder="Distance (KM) ex: 120">
+<button onclick="addBird()">+ ADD KALAPATI</button>
+</div>
+
+<div class="card">
+<h3>2. Race Control</h3>
+<label style="font-size:13px">Release Time:</label>
+<input id="release" type="time" value="06:00">
+<button class="green" onclick="startRace()">▶ START RACE CLOCK</button>
+<button class="red" onclick="resetAll()">↺ RESET ALL</button>
+</div>
+
+<div class="card">
+<h3>3. Clock-in - Pagdating ng Ibon</h3>
+<input id="scanBand" placeholder="I-type ang Band Number">
+<button onclick="clockBird()">✅ CLOCK-IN</button>
+<p style="font-size:12px;color:#bbb">I-type mo lang Band Number pag dumating na ang ibon, auto-compute na ang speed.</p>
+</div>
+
+<div class="card">
+<h3>🏆 LIVE RANKING - SPEED</h3>
+<table><thead><tr><th>Rank</th><th>Fancier</th><th>Band</th><th>Arrival</th><th>Speed</th></tr></thead>
+<tbody id="list"></tbody></table>
+</div>
+
+<script>
+let birds = JSON.parse(localStorage.getItem('mfl_birds')||'[]');
+let startTime = null; let timer=null;
+function save(){localStorage.setItem('mfl_birds',JSON.stringify(birds));render();}
+function addBird(){
+let f=document.getElementById('fancier').value;
+let b=document.getElementById('band').value;
+let r=document.getElementById('ring').value;
+let d=document.getElementById('dist').value;
+if(!f||!b||!d){alert('Lagyan mo Fancier, Band at Distance');return;}
+birds.push({fancier:f,band:b,ring:r,dist:parseFloat(d),arrival:null,speed:0});
+document.getElementById('fancier').value='';document.getElementById('band').value='';document.getElementById('ring').value='';
+save();alert('Na-add si '+b);
+}
+function startRace(){
+startTime=Date.now();document.getElementById('status').innerText='Status: RUNNING...';
+clearInterval(timer);timer=setInterval(updateClock,1000);
+}
+function updateClock(){
+if(!startTime)return;
+let diff=Date.now()-startTime;let s=Math.floor(diff/1000);
+let h=String(Math.floor(s/3600)).padStart(2,'0');
+let m=String(Math.floor((s%3600)/60)).padStart(2,'0');
+let sec=String(s%60).padStart(2,'0');
+document.getElementById('clock').innerText=h+':'+m+':'+sec;
+}
+function clockBird(){
+if(!startTime){alert('I-START mo muna ang race!');return;}
+let b=document.getElementById('scanBand').value.trim();
+let bird=birds.find(x=>x.band.toLowerCase()==b.toLowerCase() && !x.arrival);
+if(!bird){alert('Hindi mahanap o naka-clock na si '+b);return;}
+let now=new Date();
+bird.arrival=now.toLocaleTimeString('en-GB');
+let elapsedMin=(Date.now()-startTime)/60000;
+bird.speed = elapsedMin>0 ? (bird.dist*1000/elapsedMin).toFixed(2) : 0;
+document.getElementById('scanBand').value='';
+save();alert('Clocked! '+bird.fancier+' - '+bird.speed+' m/min');
+}
+function render(){
+let sorted=[...birds].sort((a,b)=>parseFloat(b.speed)-parseFloat(a.speed));
+let html='';
+sorted.forEach((r,i)=>{
+html+=`<tr><td>${r.arrival?i+1:'-'}</td><td>${r.fancier}<br><small>${r.ring||''}</small></td><td>${r.band}</td><td>${r.arrival||'Flying...'}</td><td>${r.arrival?r.speed+' m/min':'-'}</td></tr>`;
+});
+document.getElementById('list').innerHTML=html||'<tr><td colspan=5>Wala pang kalapati</td></tr>';
+}
+function resetAll(){if(!confirm('Burahin lahat?'))return;birds=[];startTime=null;localStorage.clear();document.getElementById('clock').innerText='00:00:00';document.getElementById('status').innerText='Status: READY';save();}
+render();
+</script>
+</body>
+</html>

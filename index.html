@@ -1,694 +1,236 @@
-
 <!DOCTYPE html>
 <html lang="tl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MFL Race Clock V1.0</title>
-
+<title>MFL RACE CLOCK</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;padding:12px;background:#0a1628;color:white}
-.header{background:linear-gradient(135deg,#f5c518,#ff6b00);color:#111;padding:17px;border-radius:14px;text-align:center}
-.header h1{margin:10px 0 4px;font-size:23px}
-.header p{margin:4px;font-size:13px;font-weight:bold}
-.top{display:flex;justify-content:space-between;align-items:center}
-.top button{width:auto;margin:0;background:#111;color:#ffd700;padding:9px 13px}
-.card{background:#1a2f52;padding:15px;border-radius:14px;margin-top:12px}
-h3{margin:0 0 12px}
-label{display:block;color:#ffd700;font-size:13px;margin-top:10px}
-input,select{width:100%;padding:13px;border:0;border-radius:9px;margin:6px 0;font-size:16px}
-button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:bold;font-size:15px;margin-top:8px;cursor:pointer}
-.yellow{background:#f5c518;color:#111}
-.green{background:#16a34a;color:white}
-.red{background:#dc2626;color:white}
-.blue{background:#2563eb;color:white}
-.dark{background:#111;color:#ffd700}
-.clock{text-align:center;color:#ffd700;font-size:32px;font-weight:bold}
-.small{text-align:center;color:#cbd5e1;font-size:12px;margin-top:5px}
-.badge{display:inline-block;background:#f5c518;color:#111;padding:6px 12px;border-radius:20px;font-weight:bold;font-size:12px}
-table{width:100%;border-collapse:collapse;background:white;color:#111;font-size:12px;margin-top:10px}
-th{background:#f5c518;padding:9px}
-td{padding:9px 5px;text-align:center;border-bottom:1px solid #ddd}
-.hidden{display:none}
-.notice{background:#102440;padding:10px;border-radius:8px;font-size:12px;color:#cbd5e1;margin-top:8px}
-#codeInput{text-align:center;font-size:24px;font-weight:bold;letter-spacing:2px}
-.countbox{background:#0a1628;padding:15px;border-radius:10px;text-align:center;margin-top:12px}
-.countnumber{font-size:27px;font-weight:900;color:#f5c518}
-.countlabel{font-size:11px;color:#cbd5e1}
-.adminitem{background:#0a1628;padding:10px;border-radius:8px;margin:6px 0;font-size:13px}
-.footer{text-align:center;color:#94a3b8;font-size:11px;padding:20px 5px}
+body{margin:0;background:#1A1A1A;color:#fff}
+.top{padding:24px 14px 6px;text-align:center}
+.top h1{margin:0;color:#FFD700;font-size:34px;line-height:1.1}
+.top p{margin:8px 0 0;color:#ddd;font-size:14px}
+.wrap{padding:12px}
+.card{background:#2B2B2B;border-radius:14px;padding:18px;margin-bottom:12px}
+.card h3{margin:0 0 12px;font-size:20px}
+label{font-size:15px;color:#ddd;display:block;margin-top:8px}
+input,select{width:100%;padding:14px;border-radius:10px;border:none;background:#1A1A1A;color:#fff;font-size:16px;margin:8px 0;outline:none}
+button{width:100%;padding:15px;border:none;border-radius:10px;font-weight:900;font-size:17px;cursor:pointer;margin-top:6px}
+.btn-blue{background:#2EA5FF;color:#fff}
+.btn-yellow{background:#FFD700;color:#000}
+.btn-green{background:#22C55E;color:#fff}
+.btn-red{background:#EF4444;color:#fff}
+.btn-dark{background:#000;color:#FFD700;border:1px solid #444}
+.bigclock{font-size:48px;font-weight:900;text-align:center;color:#FFD700;letter-spacing:2px;margin:10px 0}
+.status{text-align:center;font-size:18px}
+.small{font-size:12px;color:#aaa;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+th{background:#FFD700;color:#fff;padding:12px 5px;text-align:center}
+td{padding:12px 5px;border-bottom:1px solid #333;text-align:center;background:#1A1A1A}
+.green-msg{color:#22C55E;font-weight:900;text-align:center;font-size:15px;margin-top:10px;line-height:1.5}
+#adminPanel{display:none!important}
+#adminPanel.show{display:block!important}
+.admin-link{text-align:center;color:#666;font-size:12px;padding:12px;text-decoration:underline;cursor:pointer}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{background:#1A1A1A;color:#fff;padding:10px;font-size:13px}
+.tabs button.active{background:#FFD700;color:#000}
 </style>
 </head>
-
 <body>
 
-<!-- HEADER -->
-<div class="header">
- <div class="top">
-  <b>🕊️ MFL</b>
-  <button onclick="adminLogin()">🔐 ADMIN</button>
- </div>
- <h1>MFL RACE CLOCK</h1>
- <p>MASBATE FANCIER'S LEAGUE</p>
- <p>One Team, One Family</p>
- <p style="font-size:11px">VERSION 1.0</p>
+<div class="top">
+<h1>🏁 MFL RACE<br>CLOCK</h1>
+<p>Masbate Fancier's League - Members View</p>
 </div>
 
-<!-- LIVE CLOCK -->
+<div class="wrap">
+<div style="text-align:center">
+<div class="bigclock" id="clock">00:00:00</div>
+<div class="status" id="statusText">Status: READY</div>
+<div class="small" id="dateNow"></div>
+<div class="small" id="raceInfo" style="color:#FFD700;font-weight:bold;margin-top:6px"></div>
+</div>
+
 <div class="card">
- <div class="small">LIVE CLOCK</div>
- <div class="clock" id="clock">--:--:--</div>
- <div class="small" id="dateNow"></div>
- <div class="small" id="raceInfo" style="color:#ffd700;font-weight:bold;margin-top:8px"></div>
+<h3>🔍 Check Mo Ibon Mo</h3>
+<label>Enter Code / Band Number ex: MFL-2025-1</label>
+<input id="codeInput" placeholder="Enter Code / Band Number ex: MFL-2025-1" autocomplete="off">
+<button class="btn-blue" onclick="doClock()">🔍 CHECK MY BIRD</button>
+<div id="resultMsg" class="green-msg"></div>
 </div>
 
-<!-- MEMBER VIEW -->
 <div class="card">
- <h3>⏱️ MEMBER CLOCKING</h3>
-
- <label>ENTER BAND / STICKER CODE</label>
- <input
-  id="codeInput"
-  placeholder="ENTER CODE"
-  autocomplete="off"
-  autocapitalize="characters"
- >
-
- <button class="yellow" onclick="clockBird()">
-  ⏱️ CLOCK IN NOW
- </button>
-
- <!-- CLOCKED COUNT UNDER BUTTON -->
- <div class="countbox">
-  <div class="countnumber" id="memberCount">0 CLOCKED</div>
-  <div class="countlabel">SUCCESSFULLY CLOCKED BIRDS</div>
- </div>
-
- <div class="notice">
-  Ilagay ang registered bird code at pindutin ang CLOCK IN NOW.
-  Siguraduhing tama ang code bago mag-clock.
- </div>
+<h3>🏆 LIVE RANKING</h3>
+<label>Category:</label>
+<select id="catFilter" onchange="render()"><option value="ALL">ALL CATEGORY</option><option value="OB">OB</option><option value="YB">YB</option></select>
+<div style="overflow-x:auto">
+<table><thead><tr><th>Rank</th><th>Fancier</th><th>Band / Code</th><th>Cat</th><th>Arrival</th><th>Speed</th></tr></thead><tbody id="tbody"></tbody></table>
+</div>
 </div>
 
-<!-- LIVE RANKING -->
-<div class="card">
- <h3>🏆 LIVE RANKING</h3>
+<div class="admin-link" onclick="document.getElementById('adminPanel').classList.add('show');window.scrollTo(0,document.body.scrollHeight)">Admin Login</div>
 
- <label>Category</label>
- <select id="catFilter" onchange="render()">
-  <option value="ALL">ALL CATEGORY</option>
-  <option value="OB">OB</option>
-  <option value="YB">YB</option>
- </select>
-
- <p><span class="badge" id="totalCount">0 CLOCKED</span></p>
-
- <div style="overflow-x:auto">
-  <table>
-   <thead>
-    <tr>
-     <th>Rank</th>
-     <th>Fancier</th>
-     <th>Code</th>
-     <th>Cat</th>
-     <th>Arrival</th>
-     <th>Speed</th>
-    </tr>
-   </thead>
-   <tbody id="tbody"></tbody>
-  </table>
- </div>
-
- <div class="small">Speed: meters per minute (m/min)</div>
+<div id="adminPanel">
+<div class="card" style="border:2px solid #FFD700">
+<h3 style="color:#FFD700">MFL Clocking System Admin</h3>
+<div class="tabs">
+<button id="tabClock" class="active" onclick="showTab('clock')">CLOCK</button>
+<button id="tabResults" onclick="showTab('results')">RESULTS</button>
+<button id="tabAdmin" onclick="showTab('admin')">ADMIN</button>
 </div>
 
-<!-- ADMIN PANEL -->
-<div id="adminPanel" class="hidden">
- <div class="card" style="border:2px solid #f5c518">
-
-  <h3 style="color:#ffd700">🔐 MFL ADMIN PANEL</h3>
-
-  <!-- RACE SETTINGS -->
-  <h4>🏁 RACE SETTINGS</h4>
-
-  <label>Race Name</label>
-  <input id="raceName" value="MFL Race - Lap 1">
-
-  <label>Release Time</label>
-  <input id="releaseTime" type="time" value="07:00">
-
-  <label>Distance (METERS)</label>
-  <input id="distance" type="number" min="1" value="35000">
-
-  <div class="notice">
-   DISTANCE GUIDE:<br>
-   25 KM = 25,000 METERS<br>
-   30 KM = 30,000 METERS<br>
-   35 KM = 35,000 METERS<br>
-   40 KM = 40,000 METERS<br>
-   45 KM = 45,000 METERS
-  </div>
-
-  <button class="yellow" onclick="saveRace()">
-   💾 SAVE RACE SETTINGS
-  </button>
-
-  <hr>
-
-  <!-- BIRD REGISTRATION -->
-  <h3>➕ REGISTER / ENCODE BIRD</h3>
-
-  <label>Fancier Name</label>
-  <input id="fancier" placeholder="Fancier name">
-
-  <label>Band / Sticker Code</label>
-  <input id="ring" placeholder="MFL code">
-
-  <label>Category</label>
-  <select id="cat">
-   <option value="YB">YB</option>
-   <option value="OB">OB</option>
-  </select>
-
-  <label>Bird Name (Optional)</label>
-  <input id="birdName" placeholder="Bird name">
-
-  <button class="green" onclick="registerBird()">
-   ➕ ADD BIRD
-  </button>
-
-  <hr>
-
-  <!-- MASTER LIST -->
-  <h3>📋 REGISTERED BIRDS</h3>
-  <div id="masterList"></div>
-
-  <hr>
-
-  <!-- ARCHIVES -->
-  <h3>🗂️ RACE ARCHIVE</h3>
-  <div id="archiveList"></div>
-
-  <hr>
-
-  <button class="red" onclick="resetRace()">
-   🔄 RESET FOR NEW RACE
-  </button>
-
-  <button class="dark" onclick="logoutAdmin()">
-   🔒 HIDE ADMIN
-  </button>
-
- </div>
+<div id="panel-clock">
+<label>ADMIN PIN</label>
+<input type="password" id="adminPin" placeholder="Enter PIN" inputmode="numeric">
+<button class="btn-blue" onclick="adminLogin()">MAG-LOGIN</button>
+<!-- WALANG NAKASULAT NA PIN DITO - TINANGGAL NA -->
+<div class="small" style="margin-top:8px">Ikaw lang nakakaalam ng PIN</div>
 </div>
 
-<div class="footer">
- MFL RACE CLOCK V1.0<br>
- Masbate Fancier's League<br>
- One Team, One Family 🕊️
+<div id="panel-results" style="display:none">
+<h4>Results - Clocked Only</h4>
+<div id="resultsList"></div>
+</div>
+
+<div id="panel-admin" style="display:none">
+<label>Race Name</label><input id="raceName" value="MFL Triangle Derby - Lap 1">
+<label>Release Time</label><input type="time" id="releaseTime" value="07:00">
+<label>Distance (METERS ONLY) - Ex: 35000</label><input type="number" id="distance" value="35000">
+<div class="small" style="text-align:left;color:#FFD700">30 KM = 30000 METERS | 35 KM = 35000 METERS</div>
+<button class="btn-yellow" onclick="saveRace()">💾 SAVE RACE</button>
+<button class="btn-red" onclick="stopRace()">🛑 STOP ORAS / TAPUSIN RACE</button>
+<button class="btn-green" onclick="resumeRace()">▶️ RESUME RACE</button>
+<hr style="border-color:#444">
+<label>Fancier Name</label><input id="fancier" placeholder="Ex: Sam1">
+<label>Band / Code</label><input id="ring" placeholder="Ex: MFL-2025-1">
+<label>Category</label><select id="cat"><option>OB</option><option>YB</option></select>
+<label>Bird Name</label><input id="birdName" placeholder="Ex: Wh">
+<button class="btn-green" onclick="registerBird()">➕ ADD / ENCODE IBON</button>
+<hr style="border-color:#444">
+<label>Palitan PIN (Ikaw lang)</label>
+<input type="password" id="newPin" placeholder="Bagong PIN">
+<button class="btn-yellow" onclick="changePin()">🔑 PALITAN PIN</button>
+<hr style="border-color:#444">
+<h4>Encoded Master List (Admin Only)</h4>
+<div id="masterList"></div>
+<button class="btn-red" onclick="clearAll()">🗑️ CLEAR ALL DATA</button>
+<button class="btn-dark" onclick="logoutAdmin()">🔒 HIDE ADMIN</button>
+</div>
+
+</div>
+</div>
 </div>
 
 <script>
-
-/* =========================
-   MFL RACE CLOCK V1.0
-========================= */
-
-const ADMIN_PASSWORD = "MFL2027";
-
-let birds = JSON.parse(
- localStorage.getItem("mfl_birds_v3") || "[]"
-);
-
-let archives = JSON.parse(
- localStorage.getItem("mfl_archives_v3") || "[]"
-);
-
-let race = JSON.parse(
- localStorage.getItem("mfl_race_v3") ||
- JSON.stringify({
-  name:"MFL Race - Lap 1",
-  release:"07:00",
-  dist:35000
- })
-);
-
-let isAdmin = false;
-
-const $ = id => document.getElementById(id);
-
-/* LOAD SETTINGS */
-
-$("raceName").value = race.name;
-$("releaseTime").value = race.release;
-$("distance").value = race.dist;
-
-/* SAVE FUNCTIONS */
-
-function saveBirds(){
- localStorage.setItem(
-  "mfl_birds_v3",
-  JSON.stringify(birds)
- );
-}
-
-function saveArchives(){
- localStorage.setItem(
-  "mfl_archives_v3",
-  JSON.stringify(archives)
- );
-}
-
-/* LIVE CLOCK */
-
+let birds = JSON.parse(localStorage.getItem('mfl_birds_v2')||'[]');
+let race = JSON.parse(localStorage.getItem('mfl_race_v2')||'{"name":"MFL Triangle Derby - Lap 1","release":"07:00","dist":35000}');
+let raceStopped = localStorage.getItem('mfl_stopped')==='1';
+let clockFrozen = localStorage.getItem('mfl_frozen_time')||null;
+// PIN - NAKA-TAGO, WALANG NAKASULAT SA SCREEN
+let ADMIN_PIN = localStorage.getItem('mfl_pin') || '2027';
+birds = birds.filter((v,i,a)=>a.findIndex(t=>t.code===v.code)===i);
+localStorage.setItem('mfl_birds_v2',JSON.stringify(birds));
+let isAdmin=false;
+document.getElementById('raceName').value=race.name;
+document.getElementById('releaseTime').value=race.release;
+document.getElementById('distance').value=race.dist;
 function tick(){
- const now = new Date();
-
- $("clock").textContent =
-  now.toLocaleTimeString("en-PH",{hour12:false});
-
- $("dateNow").textContent =
-  now.toLocaleDateString("en-PH",{
-   weekday:"long",
-   year:"numeric",
-   month:"long",
-   day:"numeric"
-  });
+  let d=new Date();
+  if(raceStopped && clockFrozen){ document.getElementById('clock').innerText=clockFrozen; }
+  else { document.getElementById('clock').innerText=d.toLocaleTimeString('en-PH',{hour12:false}); }
+  document.getElementById('dateNow').innerText=d.toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
 }
-
-setInterval(tick,1000);
-tick();
-
-/* ADMIN LOGIN */
-
-function adminLogin(){
- const password = prompt("Enter Admin Password:");
-
- if(password === null) return;
-
- if(password === ADMIN_PASSWORD){
-  isAdmin = true;
-  $("adminPanel").classList.remove("hidden");
-  alert("Welcome MFL Admin!");
+setInterval(tick,1000); tick();
+function showTab(t){
+  document.getElementById('panel-clock').style.display=t==='clock'?'block':'none';
+  document.getElementById('panel-results').style.display=t==='results'?'block':'none';
+  document.getElementById('panel-admin').style.display=t==='admin'?'block':'none';
+  document.getElementById('tabClock').className=t==='clock'?'active':'';
+  document.getElementById('tabResults').className=t==='results'?'active':'';
+  document.getElementById('tabAdmin').className=t==='admin'?'active':'';
   render();
- }else{
-  alert("Wrong password!");
- }
 }
-
-function logoutAdmin(){
- isAdmin = false;
- $("adminPanel").classList.add("hidden");
+function adminLogin(){
+  let p=document.getElementById('adminPin').value.trim();
+  if(p===ADMIN_PIN){ isAdmin=true; alert('Welcome Admin Pres!'); showTab('admin'); render(); }
+  else alert('Wrong PIN!');
 }
-
-/* SAVE RACE SETTINGS */
-
+function logoutAdmin(){ isAdmin=false; document.getElementById('adminPanel').classList.remove('show'); document.getElementById('adminPin').value=''; render(); window.scrollTo(0,0); }
+function changePin(){
+  let np=document.getElementById('newPin').value.trim();
+  if(!np) return alert('Lagyan ng bagong PIN!');
+  ADMIN_PIN=np; localStorage.setItem('mfl_pin',np); document.getElementById('newPin').value='';
+  alert('PIN pinalitan na! Bagong PIN mo: '+np+' - Tandaan mo Pres, walang nakasulat nyan sa site.');
+}
 function saveRace(){
-
- const name = $("raceName").value.trim();
- const release = $("releaseTime").value;
- const dist = Number($("distance").value);
-
- if(!name || !release || !Number.isFinite(dist) || dist <= 0){
-  alert("Pakilagyan nang tama ang Race Name, Release Time at Distance.");
-  return;
- }
-
- race = {
-  name:name,
-  release:release,
-  dist:dist
- };
-
- localStorage.setItem(
-  "mfl_race_v3",
-  JSON.stringify(race)
- );
-
- alert(
-  "RACE SETTINGS SAVED!\nDistance: "+
-  dist.toLocaleString()+" METERS"
- );
-
- render();
+  race={name:document.getElementById('raceName').value,release:document.getElementById('releaseTime').value,dist:parseFloat(document.getElementById('distance').value)};
+  localStorage.setItem('mfl_race_v2',JSON.stringify(race)); alert('Race Saved! '+race.dist+' METERS'); render();
 }
-
-/* REGISTER BIRD */
-
+function stopRace(){
+  if(!confirm('I-STOP na ba oras Pres?')) return;
+  raceStopped=true; let now=new Date().toLocaleTimeString('en-PH',{hour12:false}); clockFrozen=now;
+  localStorage.setItem('mfl_stopped','1'); localStorage.setItem('mfl_frozen_time',now);
+  document.getElementById('statusText').innerText='Status: STOPPED - FINAL RESULTS';
+  alert('🛑 ORAS STOPPED sa '+now); render();
+}
+function resumeRace(){
+  raceStopped=false; clockFrozen=null; localStorage.setItem('mfl_stopped','0'); localStorage.removeItem('mfl_frozen_time');
+  document.getElementById('statusText').innerText='Status: READY'; alert('▶️ RESUMED!'); render();
+}
 function registerBird(){
-
- const f = $("fancier").value.trim();
- const code = $("ring").value.trim().toUpperCase();
- const cat = $("cat").value;
- const name = $("birdName").value.trim();
-
- if(!f || !code){
-  alert("Ilagay ang Fancier Name at Bird Code.");
-  return;
- }
-
- if(birds.some(b=>b.code.toUpperCase()===code)){
-  alert("Existing na ang code na ito!");
-  return;
- }
-
- birds.push({
-  fancier:f,
-  code:code,
-  cat:cat,
-  bird:name,
-  arrival:null,
-  arrivalDate:null,
-  speed:0
- });
-
- saveBirds();
-
- $("ring").value="";
- $("birdName").value="";
-
- alert("Successfully Registered!");
-
- render();
+  let f=document.getElementById('fancier').value.trim();
+  let r=document.getElementById('ring').value.trim();
+  let c=document.getElementById('cat').value;
+  let b=document.getElementById('birdName').value.trim();
+  if(!f||!r) return alert('Lagyan ng Fancier at Code!');
+  if(birds.find(x=>x.code===r)) return alert('Code na-encode na! Bawal doble!');
+  birds.push({fancier:f,code:r,cat:c,bird:b,arrival:null,speed:0});
+  localStorage.setItem('mfl_birds_v2',JSON.stringify(birds));
+  document.getElementById('ring').value=''; document.getElementById('birdName').value='';
+  alert('Encoded! '+f+' - '+r); render();
 }
-
-/* CLOCK IN */
-
-function clockBird(){
-
- const input = $("codeInput");
- const code = input.value.trim().toUpperCase();
-
- if(!code){
-  alert("Ilagay muna ang Bird Code.");
-  return;
- }
-
- const bird = birds.find(
-  b=>b.code.toUpperCase()===code
- );
-
- if(!bird){
-  alert("INVALID CODE! Hindi registered ang ibon.");
-  input.value="";
-  input.focus();
-  return;
- }
-
- if(bird.arrival){
-  alert(
-   "Naka-clock na ang ibong ito!\nArrival: "+
-   bird.arrival
-  );
-  input.value="";
-  input.focus();
-  return;
- }
-
- const now = new Date();
- const parts = race.release.split(":");
-
- const release = new Date();
-
- release.setHours(
-  Number(parts[0]),
-  Number(parts[1]),
-  0,
-  0
- );
-
- const elapsedMinutes = (now-release)/60000;
-
- if(elapsedMinutes <= 0){
-  alert("Hindi pa oras ng release!");
-  return;
- }
-
- if(!Number.isFinite(race.dist) || race.dist <= 0){
-  alert("Invalid race distance. Kontakin ang Admin.");
-  return;
- }
-
- /* SPEED FORMULA: METERS / MINUTES */
-
- const speed = race.dist / elapsedMinutes;
-
- bird.arrival = now.toLocaleTimeString(
-  "en-PH",
-  {hour12:false}
- );
-
- bird.arrivalDate = now.toLocaleDateString("en-CA");
- bird.speed = speed;
-
- saveBirds();
-
- input.value="";
-
- const ranked = birds
-  .filter(b=>b.arrival)
-  .sort((a,b)=>b.speed-a.speed);
-
- const rank = ranked.findIndex(
-  b=>b.code===code
- )+1;
-
- alert(
-  "✅ CLOCKED SUCCESSFULLY!\n\n"+
-  "Fancier: "+bird.fancier+"\n"+
-  "Code: "+bird.code+"\n"+
-  "Arrival: "+bird.arrival+"\n"+
-  "Speed: "+speed.toFixed(2)+" m/min\n"+
-  "CURRENT RANK: #"+rank
- );
-
- render();
- input.focus();
+function doClock(){
+  if(raceStopped){ alert('🛑 STOPPED NA RACE!'); return; }
+  let code=document.getElementById('codeInput').value.trim();
+  if(!code) return alert('Ilagay muna code!');
+  let bird=birds.find(b=>b.code===code);
+  let msg=document.getElementById('resultMsg');
+  if(!bird){ msg.style.color='#EF4444'; msg.innerText='❌ Invalid Code! Hindi naka-encode.'; return; }
+  if(bird.arrival){ msg.style.color='#FFD700'; msg.innerText='⚠️ Naka-clock ka na! Arrival: '+bird.arrival; return; }
+  let now=new Date(); let rp=race.release.split(':'); let rel=new Date(); rel.setHours(rp[0],rp[1],0,0);
+  let mins=(now-rel)/60000; if(mins<=0){ alert('Hindi pa naka-release!'); return; }
+  let speed=race.dist/mins;
+  bird.arrival=now.toLocaleTimeString('en-PH',{hour12:false}); bird.speed=speed;
+  localStorage.setItem('mfl_birds_v2',JSON.stringify(birds));
+  document.getElementById('codeInput').value='';
+  let sorted=[...birds].filter(b=>b.arrival).sort((a,b)=>b.speed-a.speed);
+  let rank=sorted.findIndex(b=>b.code===code)+1;
+  msg.style.color='#22C55E'; msg.innerHTML='✅ CLOCKED! '+bird.fancier+' - '+code+'<br>Arrival: '+bird.arrival+'<br>Speed: '+speed.toFixed(2)+' m/min<br>🏆 RANK: #'+rank;
+  render();
 }
-
-/* ENTER KEY CLOCKING */
-
-$("codeInput").addEventListener(
- "keydown",
- function(e){
-  if(e.key==="Enter"){
-   clockBird();
-  }
- }
-);
-
-/* RESET RACE AND ARCHIVE RESULTS */
-
-function resetRace(){
-
- if(!confirm(
-  "I-archive ang kasalukuyang race at i-reset ang arrival records para sa bagong race?"
- )){
-  return;
- }
-
- const clocked = birds.filter(b=>b.arrival);
-
- if(clocked.length > 0){
-
-  archives.unshift({
-   raceName:race.name,
-   release:race.release,
-   distance:race.dist,
-   savedAt:new Date().toLocaleString("en-PH"),
-   results:JSON.parse(JSON.stringify(clocked))
-  });
-
- }
-
- /* KEEP REGISTERED BIRDS */
-
- birds = birds.map(b=>({
-  ...b,
-  arrival:null,
-  arrivalDate:null,
-  speed:0
- }));
-
- saveBirds();
- saveArchives();
-
- alert(
-  "RACE RESET SUCCESSFUL!\n"+
-  "Registered birds retained.\n"+
-  "Previous results archived."
- );
-
- render();
-}
-
-/* SAFE TEXT DISPLAY */
-
-function escapeHTML(value){
-
- return String(value ?? "").replace(
-  /[&<>"']/g,
-  c=>({
-   "&":"&amp;",
-   "<":"&lt;",
-   ">":"&gt;",
-   '"':"&quot;",
-   "'":"&#39;"
-  }[c])
- );
-
-}
-
-/* DELETE REGISTERED BIRD */
-
-function deleteBird(encodedCode){
-
- const code = decodeURIComponent(encodedCode);
-
- if(!confirm("Delete bird "+code+"?")) return;
-
- birds = birds.filter(b=>b.code!==code);
-
- saveBirds();
- render();
-}
-
-/* DISPLAY RANKING AND ADMIN LIST */
-
+document.getElementById('codeInput').addEventListener('change', doClock);
 function render(){
-
- $("raceInfo").textContent =
-  race.name+
-  " | Release "+race.release+
-  " | "+
-  Number(race.dist).toLocaleString()+
-  " METERS";
-
- /* MEMBER CLOCKED COUNT */
-
- const clockedCount = birds.filter(
-  b=>b.arrival
- ).length;
-
- $("memberCount").textContent =
-  clockedCount+" CLOCKED";
-
- /* CATEGORY FILTER */
-
- const filter = $("catFilter").value;
-
- const list = birds.filter(
-  b=>filter==="ALL" || b.cat===filter
- );
-
- /* RANKING */
-
- const sorted = list
-  .filter(b=>b.arrival)
-  .sort((a,b)=>b.speed-a.speed);
-
- const flying = list.filter(
-  b=>!b.arrival
- );
-
- $("totalCount").textContent =
-  sorted.length+
-  " CLOCKED / "+
-  list.length+
-  " BIRDS";
-
- let rows = "";
-
- sorted.forEach((b,i)=>{
-
-  rows += `
-   <tr>
-    <td><b>#${i+1}</b></td>
-    <td>
-     ${escapeHTML(b.fancier)}
-     <br>
-     ${escapeHTML(b.bird)}
-    </td>
-    <td>${escapeHTML(b.code)}</td>
-    <td>${escapeHTML(b.cat)}</td>
-    <td>${escapeHTML(b.arrival)}</td>
-    <td><b>${Number(b.speed).toFixed(2)}</b></td>
-   </tr>
-  `;
-
- });
-
- flying.forEach(b=>{
-
-  rows += `
-   <tr>
-    <td>-</td>
-    <td>${escapeHTML(b.fancier)}</td>
-    <td>${escapeHTML(b.code)}</td>
-    <td>${escapeHTML(b.cat)}</td>
-    <td>Flying...</td>
-    <td>-</td>
-   </tr>
-  `;
-
- });
-
- $("tbody").innerHTML =
-  rows ||
-  '<tr><td colspan="6">Wala pang registered o clocked na ibon.</td></tr>';
-
- /* ADMIN MASTER LIST */
-
- if(isAdmin){
-
-  $("masterList").innerHTML = birds.map(b=>`
-
-   <div class="adminitem">
-    <b>${escapeHTML(b.fancier)}</b>
-    <br>
-    Code: ${escapeHTML(b.code)}
-    | ${escapeHTML(b.cat)}
-    <br>
-    ${b.arrival
-      ? "Arrival: "+escapeHTML(b.arrival)
-      : "Not Clocked"
-    }
-
-    <button class="red"
-     onclick="deleteBird('${encodeURIComponent(b.code)}')">
-     DELETE BIRD
-    </button>
-   </div>
-
-  `).join("") || "Wala pang registered birds.";
-
-  /* ARCHIVE LIST */
-
-  $("archiveList").innerHTML = archives.map(a=>`
-
-   <div class="adminitem">
-    <b>${escapeHTML(a.raceName)}</b>
-    <br>
-    Release: ${escapeHTML(a.release)}
-    <br>
-    Distance: ${Number(a.distance).toLocaleString()} meters
-    <br>
-    Archived: ${escapeHTML(a.savedAt)}
-    <br>
-    Clocked Birds: ${a.results.length}
-   </div>
-
-  `).join("") || "Wala pang archived race.";
-
- }
-
+  document.getElementById('raceInfo').innerText=race.name+' | Release '+race.release+' | '+race.dist.toLocaleString()+' METERS';
+  if(raceStopped) document.getElementById('statusText').innerText='Status: STOPPED - FINAL RESULTS';
+  else if(birds.some(b=>b.arrival)) document.getElementById('statusText').innerText='Status: LIVE - '+birds.filter(b=>b.arrival).length+' CLOCKED';
+  else document.getElementById('statusText').innerText='Status: READY';
+  let filter=document.getElementById('catFilter').value;
+  let sorted=[...birds].filter(b=>b.arrival).sort((a,b)=>b.speed-a.speed);
+  if(filter!=='ALL') sorted=sorted.filter(b=>b.cat===filter);
+  let tb=document.getElementById('tbody'); tb.innerHTML='';
+  sorted.forEach((b,i)=>{ tb.innerHTML+='<tr><td><b>#'+(i+1)+'</b></td><td>'+b.fancier+'<br><small>'+(b.bird||'')+'</small></td><td>'+b.code+'</td><td>'+b.cat+'</td><td>'+b.arrival+'</td><td><b>'+b.speed.toFixed(2)+'</b></td></tr>'; });
+  if(sorted.length===0) tb.innerHTML='<tr><td colspan="6">Wala pang kalapati sa category na to</td></tr>';
+  if(isAdmin){
+    let ml=document.getElementById('masterList'); ml.innerHTML='';
+    birds.forEach(b=>{ ml.innerHTML+='<div style="display:flex;justify-content:space-between;background:#1A1A1A;padding:8px;border-radius:8px;margin:4px 0;font-size:13px"><span>'+b.fancier+' | '+b.code+' | '+b.cat+' | '+(b.arrival||'Not Clocked')+'</span><button style="width:auto;padding:4px 10px;background:#EF4444;color:#fff;border:none;border-radius:6px" onclick="delBird(\''+b.code+'\')">X</button></div>'; });
+    let rl=document.getElementById('resultsList'); rl.innerHTML='';
+    sorted.forEach((b,i)=>{ rl.innerHTML+='<div style="background:#1A1A1A;padding:8px;border-radius:8px;margin:4px 0">#'+(i+1)+' '+b.fancier+' - '+b.code+' - '+b.speed.toFixed(2)+'</div>'; });
+    if(sorted.length===0) rl.innerHTML='Wala pang naka-clock.';
+  }
 }
-
-/* INITIAL DISPLAY */
-
+function delBird(code){ if(!confirm('Tanggalin '+code+'?')) return; birds=birds.filter(b=>b.code!==code); localStorage.setItem('mfl_birds_v2',JSON.stringify(birds)); render(); }
+function clearAll(){ if(!confirm('Burahin lahat Pres?')) return; birds=[]; localStorage.setItem('mfl_birds_v2','[]'); render(); }
 render();
-
 </script>
 </body>
 </html>
